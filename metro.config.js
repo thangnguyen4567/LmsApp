@@ -22,9 +22,17 @@ const blockListSources = (
   .map(re => re.source)
   .concat(androidBuild.source);
 
+// `.svg` là source (nạp thành chuỗi XML qua metro.svgTransformer.js), không phải asset.
+const {assetExts, sourceExts} = defaultConfig.resolver;
+
 const config = {
+  transformer: {
+    babelTransformerPath: require.resolve('./metro.svgTransformer.js'),
+  },
   resolver: {
     blockList: new RegExp(blockListSources.map(s => `(${s})`).join('|')),
+    assetExts: assetExts.filter(ext => ext !== 'svg'),
+    sourceExts: [...sourceExts, 'svg'],
   },
 };
 

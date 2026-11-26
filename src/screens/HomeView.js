@@ -36,12 +36,52 @@ const TAB_DEFS = [
     {key: 'library', path: '/library.php', match: '/library.php', icon: 'book-reader'},
     {key: 'forum', path: '/local/forum/view.php', match: '/local/forum/view.php', icon: 'comments'},
 ];
+// Icon (FontAwesome5 Free) theo `key` item navConfig web gửi sang. Web chỉ cần
+// gửi đúng key; key không có trong bảng sẽ hiện 'circle'.
 const TAB_ICONS = {
+    // Có sẵn từ đầu
     dashboard: 'home',
     course: 'book',
     exam: 'pen',
     library: 'book-reader',
     forum: 'comments',
+    // Học tập
+    mycourse: 'graduation-cap', // khoá học của tôi
+    learningpath: 'route', // lộ trình học
+    trainingplan: 'clipboard-list', // kế hoạch đào tạo
+    classroom: 'chalkboard-teacher', // lớp học tập trung / offline
+    elearning: 'laptop', // học trực tuyến
+    video: 'play-circle',
+    document: 'file-alt', // tài liệu
+    quiz: 'tasks', // bài kiểm tra / câu hỏi
+    assignment: 'clipboard-check', // bài tập
+    survey: 'poll', // khảo sát
+    competency: 'lightbulb', // năng lực / kỹ năng
+    // Thành tích
+    certificate: 'certificate', // chứng chỉ
+    badge: 'award', // huy hiệu
+    grade: 'chart-bar', // điểm / kết quả học tập
+    report: 'chart-line', // báo cáo
+    leaderboard: 'trophy', // bảng xếp hạng
+    point: 'coins', // điểm thưởng
+    // Lịch & sự kiện
+    calendar: 'calendar-alt',
+    event: 'calendar-check',
+    attendance: 'user-check', // điểm danh
+    history: 'history', // lịch sử học
+    // Giao tiếp
+    notification: 'bell',
+    message: 'comment-dots',
+    news: 'newspaper', // tin tức / thông báo chung
+    // Cá nhân & khác
+    profile: 'user',
+    team: 'users', // nhóm / phòng ban
+    favorite: 'bookmark',
+    search: 'search',
+    shop: 'shopping-cart',
+    help: 'question-circle',
+    setting: 'cog',
+    more: 'ellipsis-h',
 };
 const QUIZ_ATTEMPT_PATH = '/mod/quiz/attempt';
 // Endpoint xác thực link LMS khi người dùng nhập tay. Trả JSON {isvalid, wwwroot}.
@@ -282,6 +322,20 @@ class HomeView extends Component {
             return null;
         }
     };
+    // iconUrl web gửi: nhận URL http(s) tuyệt đối hoặc đường dẫn tương đối theo site
+    // (vd '/theme/x/pix/cert.png'). Giá trị khác → bỏ, tab dùng icon FontAwesome.
+    _resolveIconUrl = (iconUrl, origin) => {
+        if (!iconUrl || typeof iconUrl !== 'string') {
+            return null;
+        }
+        if (/^https?:\/\//i.test(iconUrl)) {
+            return iconUrl;
+        }
+        if (iconUrl.charAt(0) === '/' && iconUrl.charAt(1) !== '/' && origin) {
+            return origin + iconUrl;
+        }
+        return null;
+    };
     // Danh sách tab hiển thị: ưu tiên navConfig từ web (label đã dịch), nếu chưa có
     // thì dùng label i18n mặc định (optimistic) — cùng key nên khi web về không giật.
     buildTabItems = () => {
@@ -303,6 +357,11 @@ class HomeView extends Component {
                 url: it.url,
                 match: it.match,
                 icon: TAB_ICONS[it.key] || 'circle',
+                // Ảnh icon do web cấp (đổi icon không cần ra bản app). Lỗi ảnh → dùng `icon`.
+                iconUrl: this._resolveIconUrl(it.iconUrl, origin),
+                iconType:
+                    it.iconType === 'svg' || it.iconType === 'image' ? it.iconType : null,
+                iconTint: it.iconTint !== false,
             }));
         }
         return TAB_DEFS.map(d => ({
