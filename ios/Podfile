@@ -21,7 +21,6 @@ setup_permissions([
 # Firebase iOS SDK (@react-native-firebase) bắt buộc static frameworks. Vẫn đè
 # được bằng biến môi trường USE_FRAMEWORKS nếu cần.
 $RNFirebaseAsStaticFramework = true
-$RNFirebaseAsStaticFramework = true
 $RNFirebaseDisableSPM = true
 linkage = ENV['USE_FRAMEWORKS'] || 'static'
 Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
