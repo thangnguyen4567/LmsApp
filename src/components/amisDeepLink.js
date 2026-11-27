@@ -39,6 +39,9 @@ const SAAS_MARKER = 'auth/saas/index.php';
 // Điểm vào đăng nhập thường. `applms=true` là cờ web dùng để biết request đến từ
 // app — giữ đúng dạng mà luồng nhập link tay đang lưu.
 const LOGIN_ENTRY_PATH = '/login/index.php?applms=true';
+// Điểm vào OpenID Connect: chuyển thẳng sang identity provider. Web dùng đúng địa
+// chỉ này cho QR khi plugin auth_oidc bật `forceredirect` (vnr_app\local\app_qrcode).
+const OIDC_ENTRY_PATH = '/auth/oidc/index.php?applms=true';
 
 // LƯỚI ĐỠ, không phải luồng chính: theo hợp đồng đã chốt, AMIS gửi thẳng
 // `https://<wwwroot>/auth/saas/index.php` nên toSaasLoginUrl() thoát sớm và
@@ -298,6 +301,11 @@ export function toSaasLoginUrl(rawUrl) {
  * mới là chỗ nhận `username`/`password`. Đăng nhập tay xong mà vẫn giữ điểm vào
  * SaaS thì lần mở app sau bị đá sang MISA, dù máy đang có đủ tài khoản thường.
  *
+ * `oidc` (web gửi `$USER->auth`): giữ điểm vào OIDC. Tài khoản OIDC không có mật
+ * khẩu Moodle nên form login/index.php vô dụng với họ; trước đây nhánh này rơi
+ * về login/index.php và ghi đè địa chỉ QR `auth/oidc/index.php` → mở lại app sau
+ * khi đăng xuất thấy form đăng nhập thay vì identity provider.
+ *
  * Trả '' khi không suy được wwwroot — bên gọi giữ nguyên URL đang lưu.
  */
 export function toAuthEntryUrl(rawUrl, authMethod) {
@@ -305,9 +313,13 @@ export function toAuthEntryUrl(rawUrl, authMethod) {
     if (!wwwroot) {
         return '';
     }
-    return authMethod === 'saas'
-        ? wwwroot + SAAS_LOGIN_PATH
-        : wwwroot + LOGIN_ENTRY_PATH;
+    if (authMethod === 'saas') {
+        return wwwroot + SAAS_LOGIN_PATH;
+    }
+    if (authMethod === 'oidc') {
+        return wwwroot + OIDC_ENTRY_PATH;
+    }
+    return wwwroot + LOGIN_ENTRY_PATH;
 }
 
 /**

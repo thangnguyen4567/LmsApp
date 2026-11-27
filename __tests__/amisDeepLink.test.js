@@ -31,6 +31,15 @@ describe('toAuthEntryUrl — điểm vào cho lần mở app sau', () => {
     ).toBe('http://localhost:8990/login/index.php?applms=true');
   });
 
+  it('đăng nhập oidc -> điểm vào OIDC, kể cả khi đang lưu login thường', () => {
+    expect(
+      toAuthEntryUrl('http://localhost:8999/login/index.php?applms=true', 'oidc'),
+    ).toBe('http://localhost:8999/auth/oidc/index.php?applms=true');
+    expect(toAuthEntryUrl('https://abc.vn/daotao/my/', 'oidc')).toBe(
+      'https://abc.vn/daotao/auth/oidc/index.php?applms=true',
+    );
+  });
+
   it('giá trị auth lạ cũng coi như đăng nhập thường', () => {
     expect(toAuthEntryUrl('http://localhost:8990/my/', 'sso')).toBe(
       'http://localhost:8990/login/index.php?applms=true',
