@@ -14,6 +14,10 @@ export const REMOTE_KEYS = {
     // `https://…/api/Tenant/GetByTenantId/{tenantid}`. Rỗng/sai ⇒ dùng
     // VNR_TENANT_LOOKUP.url.
     tenantLookupUrl: 'tenant_lookup_url',
+    // Đường dẫn trang điểm danh mà QR được phép trỏ tới, tính từ wwwroot, cách
+    // nhau bởi dấu phẩy. Vd `/mod/attendance/,/local/vnrattendance/qr.php`.
+    // Rỗng/sai hết ⇒ dùng DEFAULT_ATTENDANCE_PATHS (src/components/attendanceQr.js).
+    attendancePaths: 'attendance_paths',
 };
 
 // Giá trị lấy về được dùng lại trong bao lâu trước khi hỏi lại Firebase. Bản
@@ -63,13 +67,15 @@ export function initRemoteConfig() {
             if (__DEV__) {
                 // 'remote' = đã lấy được từ Console. 'static' = sai tên key
                 // hoặc chưa Publish.
-                const value = getValue(rc, REMOTE_KEYS.tenantLookupUrl);
-                console.log(
-                    '[remoteConfig]',
-                    REMOTE_KEYS.tenantLookupUrl,
-                    value.getSource(),
-                    value.asString(),
-                );
+                Object.values(REMOTE_KEYS).forEach(key => {
+                    const value = getValue(rc, key);
+                    console.log(
+                        '[remoteConfig]',
+                        key,
+                        value.getSource(),
+                        value.asString(),
+                    );
+                });
             }
             return true;
         } catch (_e) {
@@ -110,6 +116,23 @@ export function getRemoteTenantLookupUrl() {
             getValue(rc, REMOTE_KEYS.tenantLookupUrl).asString() || '',
         ).trim();
         return isValidLookupTemplate(value) ? value : '';
+    } catch (_e) {
+        return '';
+    }
+}
+
+/**
+ * Chuỗi thô của `attendance_paths`, hoặc '' nếu không có module native / chưa
+ * lấy được. Tách và kiểm tra từng đường dẫn ở src/components/attendanceQr.js.
+ */
+export function getRemoteAttendancePaths() {
+    const rc = getInstance();
+    if (!rc) {
+        return '';
+    }
+    try {
+        const {getValue} = require('@react-native-firebase/remote-config');
+        return String(getValue(rc, REMOTE_KEYS.attendancePaths).asString() || '');
     } catch (_e) {
         return '';
     }

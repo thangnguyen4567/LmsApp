@@ -9,6 +9,7 @@ import {OneSignal} from 'react-native-onesignal';
 import {PERMISSIONS, request} from 'react-native-permissions';
 import {saveData,getData,deleteData} from '../components/AsyncStorage';
 import {deriveWwwroot, toAuthEntryUrl} from '../components/amisDeepLink';
+import {isAttendanceUrl} from '../components/attendanceQr';
 import {getAmisReturnUrl} from '../services/amisConfig';
 import {clearAmisSession, openAmisUrl} from '../services/amisAuth';
 import ActionGridModal from '../components/ActionGridModal';
@@ -134,7 +135,7 @@ class HomeView extends Component {
             url: "", // url của web lms
             keyBoard: false, // bàn phím bật hay tắt
             scanQRCode: false, // bật mã QR hay ko
-            scanAtt: false, // true = đang quét mã ĐIỂM DANH (chỉ nhận URL /mod/attendance/)
+            scanAtt: false, // true = đang quét mã ĐIỂM DANH (chỉ nhận URL cùng site, xem attendanceQr.js)
             webTitle: "", // tiêu dề web
             session:"", // sessiong đăng nhập của web
             oneSignalId: "", // Push subscription id (dùng với include_player_ids trên backend)
@@ -308,6 +309,12 @@ class HomeView extends Component {
         }
     };
     // Nhận cấu hình navbar từ web (label đã dịch theo tenant) + cache lại
+    // Mở màn quét mã ĐIỂM DANH — giống mục "Quét mã QR" trong menu 3 chấm. Dùng cho
+    // cả menu lẫn web gửi {scanAttendance: true} (xem listenFromWeb trong ContentView).
+    openAttendanceScanner = () => {
+        this.setState({scanQRCode: true, scanAtt: true, isMenuOpen: false});
+    };
+
     setNavConfig = (navConfig) => {
         if (!navConfig || !Array.isArray(navConfig.items)) {
             return;
@@ -644,11 +651,7 @@ class HomeView extends Component {
                     this.returnToAmisApp();
                 },
             }] : []),
-            { icon: 'qrcode', title: t('menu.scanQr'), onPress: () => this.setState({
-                scanQRCode:true,
-                scanAtt:true,
-                isMenuOpen:false,
-            })},
+            { icon: 'qrcode', title: t('menu.scanQr'), onPress: this.openAttendanceScanner },
             { icon: 'sign-out-alt', title: t('menu.logout'), onPress: () => Alert.alert(
                 t('logout.confirmTitle'),
                 t('logout.confirmMessage'),
@@ -748,6 +751,7 @@ class HomeView extends Component {
                             setCurrentUrl={(data) => this.setState({currentUrl:data})}
                             setCanGoBack={(data) => this.setState({canGoBack:data})}
                             setNavConfig={this.setNavConfig}
+                            onScanAttendance={this.openAttendanceScanner}
                             setAuthMethod={this.setAuthMethod}
                             sessKey={this.state.session}
                             setUrl={(data) => this.setState({url:data})}
@@ -766,7 +770,9 @@ class HomeView extends Component {
                                 }}
                                 onScanner={e => {
                                     if (this.state.scanAtt) {
-                                        if (Validate.isUrlValid(e.data) && e.data.indexOf('/mod/attendance/') > -1) {
+                                        // Cùng origin + pathname thuộc danh sách đường dẫn điểm danh
+                                        // (Remote Config `attendance_paths`, mặc định /mod/attendance/).
+                                        if (isAttendanceUrl(e.data, this.resolveSiteUrl())) {
                                             this.setState({scanQRCode:false, scanAtt:false})
                                             this.handleTabPress(e.data)
                                         } else {

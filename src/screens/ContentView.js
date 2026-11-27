@@ -243,6 +243,11 @@ class ContentView extends Component {
             if (data.navConfig) {
                 this.props.setNavConfig?.(data.navConfig);
             }
+            // Web yêu cầu mở màn quét mã điểm danh: {"scanAttendance": true} — giống
+            // mục "Quét mã QR" trong menu 3 chấm (scanQRCode + scanAtt).
+            if (data.scanAttendance === true) {
+                this.props.onScanAttendance?.();
+            }
         }
         // iOS: WKWebView không tự tải file về máy như Android. Bắt sự kiện tải (file
         // có Content-Disposition: attachment — vd Moodle forcedownload=1), tải kèm
