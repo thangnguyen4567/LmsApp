@@ -16,7 +16,12 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 class AmisDetectPackage : BaseReactPackage() {
 
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
-      if (name == AmisDetectModule.NAME) AmisDetectModule(reactContext) else null
+      when (name) {
+        AmisDetectModule.NAME -> AmisDetectModule(reactContext)
+        // Không liên quan AMIS, đăng ký chung package cho gọn — xem SystemBarsModule.kt
+        SystemBarsModule.NAME -> SystemBarsModule(reactContext)
+        else -> null
+      }
 
   override fun getReactModuleInfoProvider(): ReactModuleInfoProvider = ReactModuleInfoProvider {
     mapOf(
@@ -28,7 +33,16 @@ class AmisDetectPackage : BaseReactPackage() {
                 false, // needsEagerInit — chỉ khởi tạo khi JS gọi tới
                 false, // isCxxModule
                 false, // isTurboModule — module Java/Kotlin cũ, chạy qua lớp interop
-            )
+            ),
+        SystemBarsModule.NAME to
+            ReactModuleInfo(
+                SystemBarsModule.NAME,
+                SystemBarsModule.NAME,
+                false,
+                false,
+                false,
+                false,
+            ),
     )
   }
 }

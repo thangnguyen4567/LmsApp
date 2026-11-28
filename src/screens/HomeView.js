@@ -24,7 +24,6 @@ import {
 } from 'react-native';
 import {
     DEFAULT_SCRIM,
-    blendOver,
     loadBrandThemes,
     mergeBrandTheme,
     parseBrandTheme,
@@ -33,6 +32,7 @@ import {
     saveBrandThemes,
 } from '../components/brandTheme';
 import ScrimOverlay from '../components/ScrimOverlay';
+import AndroidBottomInset from '../components/AndroidBottomInset';
 import Scanner from './Scanner';
 import WelcomePlaceholder from './WelcomePlaceholder';
 import BottomTabBar from '../components/BottomTabBar';
@@ -769,13 +769,12 @@ class HomeView extends Component {
                     styles.container,
                     appTheme && appTheme.background && {backgroundColor: appTheme.background},
                 ]}>
-                {/* Chỉ gắn khi có màu site: gỡ ra thì RN trả status bar về mặc định ban đầu. */}
-                {appTheme && (
+                {/* Status bar: icon sáng/tối theo nền header. Nền thì header tự tô (đệm insets.top):
+                    iOS vốn vậy, Android chạy edge-to-edge (RN bỏ qua backgroundColor của StatusBar).
+                    Không có màu site: Android để icon sáng trên header xanh #006400; iOS giữ như cũ. */}
+                {(appTheme || Platform.OS === 'android') && (
                     <StatusBar
-                        barStyle={appTheme.barStyle}
-                        backgroundColor={
-                            overlayOpen ? blendOver(appTheme.bar, scrimColor) : appTheme.bar
-                        }
+                        barStyle={appTheme ? appTheme.barStyle : 'light-content'}
                         animated
                     />
                 )}
@@ -923,6 +922,16 @@ class HomeView extends Component {
                         theme={appTheme}
                     />
                 )}
+                {/* Android edge-to-edge: nền + icon dưới thanh điều hướng. Có tab bar thì tab bar đã
+                    tự đệm insets.bottom; bàn phím mở thì thanh điều hướng nằm dưới bàn phím. */}
+                <AndroidBottomInset
+                    color={
+                        showTabBar
+                            ? (appTheme && appTheme.surface) || colors.surface
+                            : (appTheme && appTheme.background) || colors.surface
+                    }
+                    showSpacer={!showTabBar && !this.state.keyBoard}
+                />
             </View>
         )
     }
