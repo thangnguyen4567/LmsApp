@@ -19,8 +19,20 @@ import {
   Keyboard,
   Alert,
   ActivityIndicator,
-  Platform
+  Platform,
+  StatusBar
 } from 'react-native';
+import {
+    DEFAULT_SCRIM,
+    blendOver,
+    loadBrandThemes,
+    mergeBrandTheme,
+    parseBrandTheme,
+    parseOverlay,
+    resolveAppTheme,
+    saveBrandThemes,
+} from '../components/brandTheme';
+import ScrimOverlay from '../components/ScrimOverlay';
 import Scanner from './Scanner';
 import WelcomePlaceholder from './WelcomePlaceholder';
 import BottomTabBar from '../components/BottomTabBar';
@@ -152,6 +164,12 @@ class HomeView extends Component {
             // Cách web báo phiên hiện tại đã đăng nhập bằng gì ('saas' = qua AMIS).
             // Chỉ sống trong phiên: mỗi lần nạp trang web sẽ gửi lại.
             authMethod: "",
+            // Màu thương hiệu web gửi sang, cache theo site: {[wwwroot]: {v, mode, light, dark}}
+            // (xem components/brandTheme.js). Không xoá khi đăng xuất — là màu của site, không của user.
+            brandThemes: {},
+            // Web đang mở bottom sheet / hộp thoại ({"overlay": {open, scrim}}) → làm tối header
+            // + status bar cùng màu scrim (tab bar giữ nguyên). Chỉ sống trong trang hiện tại (onLoadStart đặt lại).
+            webOverlay: {open: false, scrim: null},
         };
         this.componentDidMount = this.componentDidMount.bind(this);
         this._onOneSignalNotificationClick = this._onOneSignalNotificationClick.bind(
@@ -322,6 +340,53 @@ class HomeView extends Component {
         this.setState({navConfig});
         saveData('navConfig', JSON.stringify(navConfig));
     };
+
+    // Web gửi {"theme": {...}} khi nạp trang và khi đổi sáng/tối. Chỉ nhận từ trang cùng
+    // origin với site đang dùng, để trang ngoài (IdP, link ngoài) không đổi được màu app.
+    // Trang gửi message có cùng origin với site đang dùng không (theme, overlay).
+    _isSitePage = pageUrl => {
+        const siteOrigin = this._safeOrigin(deriveWwwroot(this.resolveSiteUrl()));
+        return Boolean(siteOrigin) && this._safeOrigin(pageUrl) === siteOrigin;
+    };
+
+    setBrandTheme = (raw, pageUrl) => {
+        if (!this._isSitePage(pageUrl)) {
+            return;
+        }
+        const siteKey = deriveWwwroot(this.resolveSiteUrl());
+        const next = mergeBrandTheme(this.state.brandThemes, siteKey, parseBrandTheme(raw));
+        if (!next) {
+            return;
+        }
+        this.setState({brandThemes: next});
+        saveBrandThemes(next);
+    };
+
+    // {"overlay": {open, scrim}} từ trang cùng origin với site.
+    setWebOverlay = (raw, pageUrl) => {
+        if (!this._isSitePage(pageUrl)) {
+            return;
+        }
+        const overlay = parseOverlay(raw);
+        if (overlay) {
+            this.setState({webOverlay: overlay});
+        }
+    };
+
+    // Trang mới bắt đầu tải: overlay của trang cũ (nếu chưa kịp báo đóng) không còn nữa.
+    resetWebOverlay = () => {
+        if (this.state.webOverlay.open) {
+            this.setState(s => ({webOverlay: {...s.webOverlay, open: false}}));
+        }
+    };
+
+    // Chạm phần tối của app / nút Back Android: nhờ web đóng overlay; web đóng xong tự gửi
+    // open: false.
+    closeWebOverlay = () => {
+        this.webViewRef.current?.injectJavaScript(
+            'window.vnrAppCloseOverlay && window.vnrAppCloseOverlay(); true;',
+        );
+    };
     _safeOrigin = (u) => {
         try {
             return new URL(u).origin;
@@ -391,13 +456,14 @@ class HomeView extends Component {
         }
     };
     async componentDidMount() {
-        const [storedUrl, username, password, saas_userdata, navConfigRaw, storedTenantId] = await Promise.all([
+        const [storedUrl, username, password, saas_userdata, navConfigRaw, storedTenantId, brandThemes] = await Promise.all([
             getData('url'),
             getData('username'),
             getData('password'),
             getData('saas_userdata'),
             getData('navConfig'),
             getData('amis_tenantid'),
+            loadBrandThemes(),
         ]);
         let cachedNavConfig = null;
         if (navConfigRaw) {
@@ -418,6 +484,7 @@ class HomeView extends Component {
             password: password ?? '',
             saas_userdata: saas_userdata ?? '',
             navConfig: cachedNavConfig,
+            brandThemes,
             firstMount: true,
             storageReady: true,
         });
@@ -687,24 +754,55 @@ class HomeView extends Component {
             !onAuthPage &&
             !this.state.keyBoard &&
             this.state.currentUrl.indexOf(QUIZ_ATTEMPT_PATH) === -1;
+        // Màu của site đang mở (web bản mới gửi sang); null → giữ màu mặc định của app.
+        const appTheme = hasWebUrl
+            ? resolveAppTheme(this.state.brandThemes, deriveWwwroot(this.resolveSiteUrl()))
+            : null;
+        // Màn quét QR phủ lên web → không làm tối header của màn quét.
+        const overlayOpen = Boolean(
+            hasWebUrl && this.state.webOverlay.open && !this.state.scanQRCode,
+        );
+        const scrimColor = this.state.webOverlay.scrim || DEFAULT_SCRIM;
         return (
-            <View style={styles.container}>
-                {/* header */}
-                <UIHeader 
-                    title={this.state.scanQRCode ? (this.state.scanAtt ? t('header.scanAtt') : t('header.scanQr')) : this.state.webTitle}
-                    rightIconName={(this.state.session && !this.state.scanQRCode) ? 'ellipsis-v' : undefined}
-                    leftIconName={leftIconName ? leftIconName : undefined}
-                    onPressRightIcon={() => {
-                        this.setState(s => ({ isMenuOpen: !s.isMenuOpen }));
-                    }}
-                    onPressLeftIcon={() => {
-                        if(this.state.session) {
-                            this.handleGoBack()
-                        } else {
-                            this.backToWelcome()
+            <View
+                style={[
+                    styles.container,
+                    appTheme && appTheme.background && {backgroundColor: appTheme.background},
+                ]}>
+                {/* Chỉ gắn khi có màu site: gỡ ra thì RN trả status bar về mặc định ban đầu. */}
+                {appTheme && (
+                    <StatusBar
+                        barStyle={appTheme.barStyle}
+                        backgroundColor={
+                            overlayOpen ? blendOver(appTheme.bar, scrimColor) : appTheme.bar
                         }
-                    }}
-                />
+                        animated
+                    />
+                )}
+                {/* header (+ lớp tối khi web mở overlay) */}
+                <View>
+                    <UIHeader
+                        theme={appTheme}
+                        title={this.state.scanQRCode ? (this.state.scanAtt ? t('header.scanAtt') : t('header.scanQr')) : this.state.webTitle}
+                        rightIconName={(this.state.session && !this.state.scanQRCode) ? 'ellipsis-v' : undefined}
+                        leftIconName={leftIconName ? leftIconName : undefined}
+                        onPressRightIcon={() => {
+                            this.setState(s => ({ isMenuOpen: !s.isMenuOpen }));
+                        }}
+                        onPressLeftIcon={() => {
+                            if(this.state.session) {
+                                this.handleGoBack()
+                            } else {
+                                this.backToWelcome()
+                            }
+                        }}
+                    />
+                    <ScrimOverlay
+                        visible={overlayOpen}
+                        color={scrimColor}
+                        onPress={this.closeWebOverlay}
+                    />
+                </View>
                 <ActionGridModal
                     visible={
                         Boolean(
@@ -717,6 +815,7 @@ class HomeView extends Component {
                     }
                     onRequestClose={() => this.setState({ isMenuOpen: false })}
                     actions={dataMenu}
+                    accentColor={appTheme ? appTheme.primary : undefined}
                 />
                 <View style={styles.body}>
                     {!this.state.storageReady ? (
@@ -751,6 +850,12 @@ class HomeView extends Component {
                             setCurrentUrl={(data) => this.setState({currentUrl:data})}
                             setCanGoBack={(data) => this.setState({canGoBack:data})}
                             setNavConfig={this.setNavConfig}
+                            setBrandTheme={this.setBrandTheme}
+                            setWebOverlay={this.setWebOverlay}
+                            resetWebOverlay={this.resetWebOverlay}
+                            overlayOpen={overlayOpen}
+                            onCloseOverlay={this.closeWebOverlay}
+                            accentColor={appTheme ? appTheme.primary : undefined}
                             onScanAttendance={this.openAttendanceScanner}
                             setAuthMethod={this.setAuthMethod}
                             sessKey={this.state.session}
@@ -809,11 +914,13 @@ class HomeView extends Component {
                         </View>
                     )}
                 </View>
+                {/* Tab bar KHÔNG bị làm tối khi web mở overlay (chỉ header + status bar). */}
                 {showTabBar && (
                     <BottomTabBar
                         items={this.buildTabItems()}
                         currentUrl={this.state.currentUrl}
                         onPress={this.handleTabPress}
+                        theme={appTheme}
                     />
                 )}
             </View>

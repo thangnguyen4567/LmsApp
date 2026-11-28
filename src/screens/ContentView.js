@@ -46,6 +46,11 @@ class ContentView extends Component {
         this._backHandler = BackHandler.addEventListener(
             'hardwareBackPress',
             () => {
+                // Web đang mở bottom sheet / hộp thoại: Back đóng nó, không lùi trang.
+                if (this.props.overlayOpen && this.props.onCloseOverlay) {
+                    this.props.onCloseOverlay();
+                    return true;
+                }
                 if (this.props.webViewRef.current) {
                     this.props.webViewRef.current.goBack();
                     return true;
@@ -210,8 +215,15 @@ class ContentView extends Component {
                 data = event.nativeEvent.data
             }
             // Pull-to-reload từ web: kéo đủ lực ở đỉnh trang -> tải lại trang hiện tại.
+            // KHÔNG dùng webView.reload(): trang nạp bằng POST (login, auth/saas, logout —
+            // xem usePost) thì reload = gửi lại form, WebView Android mặc định từ chối
+            // (onFormResubmission) và huỷ lượt tải → onLoadEnd không đến, màn trắng + spinner
+            // quay mãi. Điều hướng GET lại chính URL đó (replace: không thêm lịch sử; bỏ
+            // #hash vì cùng URL có hash thì trình duyệt chỉ cuộn, không tải lại).
             if (data && data.ptrReload) {
-                this.props.webViewRef.current?.reload();
+                this.props.webViewRef.current?.injectJavaScript(
+                    "location.replace(location.href.split('#')[0]); true;",
+                );
                 return;
             }
             if (data.session && data.session !== this.props.sessKey) {
@@ -242,6 +254,18 @@ class ContentView extends Component {
             // Cấu hình bottom navbar do web (mỗi tenant) cấp — label đã dịch sẵn
             if (data.navConfig) {
                 this.props.setNavConfig?.(data.navConfig);
+            }
+            // Màu thương hiệu + chế độ sáng/tối của web bản mới (design system --rc-*):
+            // {"theme": {v, mode, primary, surface, bg, ink, muted, line}}. Kèm URL trang gửi
+            // để HomeView chỉ nhận từ trang cùng origin với site.
+            if (data.theme) {
+                this.props.setBrandTheme?.(data.theme, event.nativeEvent.url);
+            }
+            // Web mở / đóng bottom sheet, hộp thoại, khung hướng dẫn:
+            // {"overlay": {"open": bool, "scrim": "#rrggbbaa"}} → HomeView làm tối header +
+            // status bar; chạm phần tối hoặc Back thì app gọi window.vnrAppCloseOverlay().
+            if (data.overlay) {
+                this.props.setWebOverlay?.(data.overlay, event.nativeEvent.url);
             }
             // Web yêu cầu mở màn quét mã điểm danh: {"scanAttendance": true} — giống
             // mục "Quét mã QR" trong menu 3 chấm (scanQRCode + scanAtt).
@@ -481,7 +505,7 @@ class ContentView extends Component {
         ) {
             return (
                 <View style={[styles.container, commonStyles.overlayCenter]}>
-                    <ActivityIndicator size="large" color={colors.systemcolor} />
+                    <ActivityIndicator size="large" color={this.props.accentColor || colors.systemcolor} />
                 </View>
             );
         }
@@ -496,7 +520,11 @@ class ContentView extends Component {
                     }}
                     injectedJavaScript={INJECTED_JAVASCRIPT}
                     injectedJavaScriptBeforeContentLoaded={INJECTED_BEFORE_CONTENT}
-                    onLoadStart={() => this.setState({visible:true})}
+                    onLoadStart={() => {
+                        this.setState({visible:true});
+                        // Rời trang mà web chưa kịp báo đóng overlay → coi như đã đóng.
+                        this.props.resetWebOverlay?.();
+                    }}
                     setSupportMultipleWindows={false}
                     // KHÔNG đặt onShouldStartLoadWithRequest / whitelist domain: mọi URL
                     // http(s) đều mở ngay trong WebView (cả Android lẫn iOS). Whitelist cũ

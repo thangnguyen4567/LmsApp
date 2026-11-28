@@ -29,7 +29,7 @@ const ABSOLUTE_FILL = {
  * @param {() => void} onRequestClose — bấm nền hoặc Android back
  * @param {Array<{ icon: string, title: string, onPress: () => void }>} actions
  */
-export default function ActionGridModal({ visible, onRequestClose, actions }) {
+export default function ActionGridModal({ visible, onRequestClose, actions, accentColor }) {
     const { t } = useTranslation();
     const { width: windowWidth } = useWindowDimensions();
 
@@ -91,7 +91,7 @@ export default function ActionGridModal({ visible, onRequestClose, actions }) {
 											<Icon
 												name={item.icon}
 												size={20}
-												color={colors.systemcolor}
+												color={accentColor || colors.systemcolor}
 											/>
 										)}
                                     </View>

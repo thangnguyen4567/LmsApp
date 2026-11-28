@@ -17,6 +17,8 @@ import {SvgIcon, RemoteSvgIcon} from './NavSvgIcon';
  *   - match: chuỗi HOẶC mảng chuỗi; tab active khi currentUrl chứa ít nhất 1 chuỗi.
  * currentUrl: URL hiện tại của WebView.
  * onPress(url): điều hướng WebView tới url của tab.
+ * theme: màu site do web gửi (brandTheme.resolveAppTheme) — tab chọn = primary, tab
+ *   khác = muted, nền = surface, viền = line; null / thiếu màu → màu mặc định của app.
  */
 // Web có thể gửi sai kiểu → kiểm tra kiểu trước; phần tử không phải chuỗi / chuỗi
 // rỗng bị bỏ qua (chuỗi rỗng sẽ khớp mọi URL).
@@ -87,18 +89,25 @@ function TabIcon({itemKey, icon, iconUrl, iconType, iconTint, tint}) {
     );
 }
 
-export default function BottomTabBar({items, currentUrl, onPress}) {
+export default function BottomTabBar({items, currentUrl, onPress, theme}) {
     const insets = useSafeAreaInsets();
     if (!items || items.length === 0) {
         return null;
     }
     const url = currentUrl || '';
+    const activeTint = (theme && theme.primary) || colors.systemcolor;
+    const inactiveTint = (theme && theme.muted) || colors.neutral600;
     return (
         <View
-            style={[styles.bar, {paddingBottom: Math.max(insets.bottom, spacing.sm)}]}>
+            style={[
+                styles.bar,
+                {paddingBottom: Math.max(insets.bottom, spacing.sm)},
+                theme && theme.surface && {backgroundColor: theme.surface},
+                theme && theme.line && {borderTopColor: theme.line},
+            ]}>
             {items.map(item => {
                 const active = isTabActive(item.match, url);
-                const tint = active ? colors.systemcolor : colors.neutral600;
+                const tint = active ? activeTint : inactiveTint;
                 return (
                     <Pressable
                         key={item.key}

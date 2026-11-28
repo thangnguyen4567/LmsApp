@@ -18,7 +18,10 @@ function UIHeader(props) {
         rightIconName,
         onPressLeftIcon,
         onPressRightIcon,
+        theme, // màu site do web gửi (brandTheme.resolveAppTheme); không có → màu mặc định
     } = props
+    const background = theme ? theme.bar : colors.systemcolor;
+    const ink = theme ? theme.onBar : colors.white;
 
     const insets = useSafeAreaInsets();
     const paddingTop = Platform.OS === 'ios' ? 40 : insets.top;
@@ -28,7 +31,7 @@ function UIHeader(props) {
         <View style={[commonStyles.rowBetween, {
             paddingTop,
             minHeight,
-            backgroundColor: colors.systemcolor,
+            backgroundColor: background,
         }]}>
             {leftIconName !== undefined ? (
                 <Pressable
@@ -43,7 +46,7 @@ function UIHeader(props) {
                         alignItems: 'flex-start',
                     }}
                 >
-                    <Icon name={leftIconName} size={22} color={colors.white} />
+                    <Icon name={leftIconName} size={22} color={ink} />
                 </Pressable>
             ) : (
                 <View style={{ width: 50, height: 50 }} />
@@ -54,7 +57,7 @@ function UIHeader(props) {
                     fontSize: fontSizes.h2,
                     textAlign: 'center',
                     lineHeight: TOOLBAR,
-                    color: colors.white,
+                    color: ink,
                     width: 250,
                 }}
             >
@@ -76,7 +79,7 @@ function UIHeader(props) {
                     <Icon
                         name={rightIconName}
                         size={22}
-                        color={colors.white}
+                        color={ink}
                     />
                 </Pressable>
             ) : (
