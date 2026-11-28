@@ -16,6 +16,8 @@ import {
 } from './src/components/amisDeepLink';
 import useAmisLogin from './src/services/useAmisLogin';
 import {initRemoteConfig} from './src/services/remoteConfig';
+import {withCodePush} from './src/services/codePush';
+import UpdateManager from './src/components/UpdateManager';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -271,9 +273,12 @@ function App() {
             <Stack.Screen name="Home" component={HomeScreen} />
           </Stack.Navigator>
         </NavigationContainer>
+        {/* Banner / màn hình cập nhật OTA — nổi trên toàn app */}
+        <UpdateManager />
       </SafeAreaProvider>
     </I18nextProvider>
   );
 }
 
-export default App;
+// OTA update qua CodePush — cấu hình ở src/services/codePush.js
+export default withCodePush(App);

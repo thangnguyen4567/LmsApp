@@ -87,5 +87,12 @@
     "title": "Ngôn ngữ",
     "vietnamese": "Tiếng Việt",
     "english": "English"
+  },
+  "update": {
+    "available": "Đã có bản cập nhật mới",
+    "later": "Để sau",
+    "now": "Cập nhật",
+    "mandatoryTitle": "Đang cập nhật ứng dụng",
+    "mandatoryNote": "Ứng dụng sẽ tự khởi động lại khi hoàn tất"
   }
 }

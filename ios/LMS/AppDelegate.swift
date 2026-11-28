@@ -3,6 +3,7 @@ import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import FirebaseCore
+import CodePush
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -67,7 +68,9 @@ class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
 #if DEBUG
     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
 #else
-    Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+    // OTA CodePush: main.jsbundle đóng trong app khi chưa có update, bundle đã
+    // tải khi đã cài update (server + key đọc từ Info.plist).
+    CodePush.bundleURL()
 #endif
   }
 }

@@ -87,5 +87,12 @@
     "title": "Language",
     "vietnamese": "Tiếng Việt",
     "english": "English"
+  },
+  "update": {
+    "available": "A new update is available",
+    "later": "Later",
+    "now": "Update",
+    "mandatoryTitle": "Updating the app",
+    "mandatoryNote": "The app will restart automatically when done"
   }
 }

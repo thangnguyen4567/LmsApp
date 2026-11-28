@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">AILearning</string>
+    <!-- OTA CodePush: server nội bộ. Deployment key do build.gradle sinh theo buildType. -->
+    <string name="CodePushServerUrl" translatable="false">https://codepush.vnresource.net:2080/</string>
 </resources>
