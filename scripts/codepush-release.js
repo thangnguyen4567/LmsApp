@@ -135,7 +135,7 @@ function readNativeVersion(platform) {
     if (!m) {
       fail('Không đọc được versionName trong android/app/build.gradle');
     }
-    return m[1];
+    return toSemver(m[1]);
   }
   const pbx = fs.readFileSync(
     path.join(ROOT, 'ios/LMS.xcodeproj/project.pbxproj'),
@@ -151,7 +151,16 @@ function readNativeVersion(platform) {
       )}) — dùng -t để chỉ định`,
     );
   }
-  return versions[0].replace(/"/g, '');
+  return toSemver(versions[0].replace(/"/g, ''));
+}
+
+/**
+ * CLI bắt version đích đủ 3 số (semver). iOS đang để MARKETING_VERSION = 25.0;
+ * SDK/server CodePush coi app version "25.0" là "25.0.0" khi so khớp nên chỉ
+ * cần bù ".0".
+ */
+function toSemver(v) {
+  return /^\d+\.\d+$/.test(v) ? `${v}.0` : v;
 }
 
 function gitInfo() {
