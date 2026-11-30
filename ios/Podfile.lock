@@ -1,4 +1,10 @@
 PODS:
+  - Base64 (1.1.2)
+  - CodePush (2.6.3):
+    - Base64 (~> 1.1)
+    - JWT (~> 3.0.0-beta.12)
+    - React-Core
+    - SSZipArchive (~> 2.5.5)
   - CookieManager (6.3.3):
     - hermes-engine
     - RCTRequired
@@ -64,6 +70,8 @@ PODS:
   - hermes-engine (250829098.0.9):
     - hermes-engine/Pre-built (= 250829098.0.9)
   - hermes-engine/Pre-built (250829098.0.9)
+  - JWT (3.0.0-beta.14):
+    - Base64 (~> 1.1.2)
   - MMKVCore (2.4.0)
   - NitroMmkv (4.3.0):
     - hermes-engine
@@ -2327,6 +2335,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - SSZipArchive (2.5.5)
   - VisionCamera (4.7.3):
     - VisionCamera/Core (= 4.7.3)
     - VisionCamera/React (= 4.7.3)
@@ -2336,6 +2345,7 @@ PODS:
   - Yoga (0.0.0)
 
 DEPENDENCIES:
+  - "CodePush (from `../node_modules/@revopush/react-native-code-push`)"
   - "CookieManager (from `../node_modules/@preeternal/react-native-cookie-manager`)"
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
@@ -2430,6 +2440,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - Base64
     - Firebase
     - FirebaseABTesting
     - FirebaseCore
@@ -2439,11 +2450,15 @@ SPEC REPOS:
     - FirebaseRemoteConfigInterop
     - FirebaseSharedSwift
     - GoogleUtilities
+    - JWT
     - MMKVCore
     - OneSignalXCFramework
     - PromisesObjC
+    - SSZipArchive
 
 EXTERNAL SOURCES:
+  CodePush:
+    :path: "../node_modules/@revopush/react-native-code-push"
   CookieManager:
     :path: "../node_modules/@preeternal/react-native-cookie-manager"
   FBLazyVector:
@@ -2627,6 +2642,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
+  Base64: cecfb41a004124895a7bcee567a89bae5a89d49b
+  CodePush: 417b0021498e0776516ae55c0e2e12cad50f8c7e
   CookieManager: 19307e6331e224c1f892d63e36e7d34cad7fca7e
   FBLazyVector: e97c19a5a442429d1988f182a1940fb08df514da
   Firebase: 5523dd53ebe603451b4e1befcd99fa20a5c015cd
@@ -2639,6 +2656,7 @@ SPEC CHECKSUMS:
   FirebaseSharedSwift: 9d9404eea60b650d3e549898bfebbb8f665fe601
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
   hermes-engine: 1e01360e5338f028d8ff8df253a042e7a54b3490
+  JWT: ef71dfb03e1f842081e64dc42eef0e164f35d251
   MMKVCore: 3d16ce9f7d411e135020915fde98a056859a1efa
   NitroMmkv: 01c035f593f3fefb530d21a5bbb3c008e242ff86
   NitroModules: 2c251a51df07cbfc7fccb9be0b0a43a9d5c59a6f
@@ -2727,9 +2745,10 @@ SPEC CHECKSUMS:
   RNScreens: 3fdf5b703b1a4c2e270b34c8127edc575114e599
   RNSVG: c694a416197fed79e6624715cd31f7c94826d407
   RNVectorIcons: 63e011d60ff13ccece9646df93ba53f753954987
+  SSZipArchive: c69881e8ac5521f0e622291387add5f60f30f3c4
   VisionCamera: 3ea10c46a5c612f5f89fb46a54bef4a0de8b58a7
   Yoga: 54ad1f177695cddea2c5090897cce963a0650d93
 
-PODFILE CHECKSUM: 45194573ba33d26447da789c835ce3f16cc90db5
+PODFILE CHECKSUM: cc767534e8a98969b5273ecd546ac0ea112ee4e4
 
 COCOAPODS: 1.16.2

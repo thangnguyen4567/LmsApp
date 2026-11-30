@@ -292,10 +292,10 @@
 			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-LMS.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODEPUSH_DEPLOYMENT_KEY = "qiUweLysiXxb5Hn7AjgI6z7Bfll8NyIbHTW3-l";
 				CLANG_ENABLE_MODULES = YES;
+				CODEPUSH_DEPLOYMENT_KEY = "qiUweLysiXxb5Hn7AjgI6z7Bfll8NyIbHTW3-l";
 				CODE_SIGN_ENTITLEMENTS = LMS/LMS.entitlements;
-				CURRENT_PROJECT_VERSION = 3.3.2;
+				CURRENT_PROJECT_VERSION = 3.3.4;
 				DEVELOPMENT_TEAM = KC4AHW89F6;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = LMS/Info.plist;
@@ -304,7 +304,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 25.0;
+				MARKETING_VERSION = 25.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -327,10 +327,10 @@
 			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-LMS.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODEPUSH_DEPLOYMENT_KEY = "SP2ApUMB4-4UMYECoLx5IG4nfE__NyIbHTW3-l";
 				CLANG_ENABLE_MODULES = YES;
+				CODEPUSH_DEPLOYMENT_KEY = "SP2ApUMB4-4UMYECoLx5IG4nfE__NyIbHTW3-l";
 				CODE_SIGN_ENTITLEMENTS = LMS/LMSRelease.entitlements;
-				CURRENT_PROJECT_VERSION = 3.3.2;
+				CURRENT_PROJECT_VERSION = 3.3.4;
 				DEVELOPMENT_TEAM = KC4AHW89F6;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = LMS/Info.plist;
@@ -339,7 +339,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 25.0;
+				MARKETING_VERSION = 25.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
