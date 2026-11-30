@@ -82,8 +82,8 @@ android {
         applicationId "com.vnresourceelmspro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 25
-        versionName "3.3.2"
+        versionCode 26
+        versionName "3.3.4"
         manifestPlaceholders = [usesCleartextTraffic: "true"]
     }
     signingConfigs {

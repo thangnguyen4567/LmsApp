@@ -112,6 +112,8 @@ Tắt một bản lỗi mà không rollback: `code-push-standalone patch AILearn
 Lưu ý khi dùng (rút ra từ lần test đầu ngày 28/11/2026):
 - `rollback` (và các lệnh xoá) được CLI hỏi thêm `Are you sure? (y/N)`: gõ `y`. Với Production, script đã hỏi `yes` trước đó.
 - **Bản do rollback tạo ra luôn là bản thường**, kể cả khi bản bị thay là bản bắt buộc. Người dùng chỉ thấy banner, không bị ép cập nhật. Rollback vì lỗi nghiêm trọng thì biến bản đó thành bắt buộc: `code-push-standalone patch AILearning_Android Production --label <label bản rollback> -m true`.
+- **`rollback` chép nguyên bản liền trước, kể cả version đích của bản đó.** Nếu bản trước nhắm version native cũ (ví dụ 25.0) mà máy đang chạy 25.1, máy sẽ không nhận bản rollback. Khi đó không dùng `rollback`: sửa code về như cũ rồi đẩy bản mới nhắm đúng version (`-t 25.1.0`). Lệnh `rollback` cũng báo lỗi khi deployment mới có đúng một bản.
+- CLI bắt version đích đủ 3 số (iOS `25.0` → `25.0.0`). Script tự bù `.0`; khi tự gõ `-t` cũng phải ghi đủ, ví dụ `-t 25.1.0`.
 - Cột "Install Metrics" trên server hiện không ghi nhận lượt cài, dù app đã báo `update success`. Nhiều khả năng server chưa bật phần thống kê (bản Microsoft cần Redis). Việc phát bản không bị ảnh hưởng.
 - Build bản staging trong Git Bash: `npm run android:staging` báo không tìm thấy `gradlew.bat`, dùng `cd android && ./gradlew.bat installStaging`. Trong cmd/PowerShell thì chạy bình thường.
 - Bản `staging` ký bằng upload key, khác bản debug. Máy đang cài bản debug phải `adb uninstall com.vnresourceelmspro` trước, và mất dữ liệu app.
